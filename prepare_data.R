@@ -41,6 +41,8 @@ genes <- read_csv(
   semi_join(measurements, by = "ensgene") %>%
   arrange(ensgene)
 
-write_csv(measurements, "data/airway_measurements.csv")
-write_csv(samples, "data/airway_samples.csv")
-write_csv(genes, "data/airway_genes.csv")
+dir.create("data/airway", recursive = TRUE, showWarnings = FALSE)
+
+write_csv(measurements, "data/airway/measurements.csv")
+write_csv(samples, "data/airway/samples.csv")
+write_csv(genes, "data/airway/genes.csv")
