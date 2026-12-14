@@ -1,0 +1,23 @@
+project:
+  type: default
+  title: "sirius-r-statistics"
+  output-dir: _output
+  render:
+    - "*.qmd"
+
+lang: ru
+editor: visual
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-expand: 2
+    embed-resources: true
+
+execute:
+  echo: true
+  warning: false
+  message: false
+  error: false
