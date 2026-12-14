@@ -2,8 +2,10 @@ project:
   type: default
   title: "sirius-r-statistics"
   output-dir: _output
+  execute-dir: project
   render:
-    - "*.qmd"
+    - "lectures/**/*.qmd"
+    - "practicals/**/*.qmd"
 
 lang: ru
 editor: visual
