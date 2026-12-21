@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.37">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Проверка статистических гипотез</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="lec_5_hypothesis_testing_files/libs/clipboard/clipboard.min.js"></script>
+<script src="lec_5_hypothesis_testing_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="lec_5_hypothesis_testing_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="lec_5_hypothesis_testing_files/libs/quarto-html/popper.min.js"></script>
+<script src="lec_5_hypothesis_testing_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="lec_5_hypothesis_testing_files/libs/quarto-html/anchor.min.js"></script>
+<link href="lec_5_hypothesis_testing_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="lec_5_hypothesis_testing_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="lec_5_hypothesis_testing_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="lec_5_hypothesis_testing_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="lec_5_hypothesis_testing_files/libs/bootstrap/bootstrap-3474eaac94e9830699c88589f01a5f32.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-full">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#вычисление-вероятностей" id="toc-вычисление-вероятностей" class="nav-link active" data-scroll-target="#вычисление-вероятностей">4. Вычисление вероятностей</a>
+  <ul class="collapse">
+  <li><a href="#вероятности-для-дискретных-случайных-величин" id="toc-вероятности-для-дискретных-случайных-величин" class="nav-link" data-scroll-target="#вероятности-для-дискретных-случайных-величин">4.1. Вероятности для дискретных случайных величин</a></li>
+  <li><a href="#плотность-распределения-непрерывной-случайной-величины" id="toc-плотность-распределения-непрерывной-случайной-величины" class="nav-link" data-scroll-target="#плотность-распределения-непрерывной-случайной-величины">4.2. Плотность распределения непрерывной случайной величины</a></li>
+  <li><a href="#функция-распределения" id="toc-функция-распределения" class="nav-link" data-scroll-target="#функция-распределения">4.3. Функция распределения</a></li>
+  <li><a href="#квантили-распределения" id="toc-квантили-распределения" class="nav-link" data-scroll-target="#квантили-распределения">4.4. Квантили распределения</a></li>
+  <li><a href="#работа-с-распределениями-в-r" id="toc-работа-с-распределениями-в-r" class="nav-link" data-scroll-target="#работа-с-распределениями-в-r">4.5. Работа с распределениями в R</a></li>
+  </ul></li>
+  <li><a href="#проверка-статистических-гипотез" id="toc-проверка-статистических-гипотез" class="nav-link" data-scroll-target="#проверка-статистических-гипотез">5. Проверка статистических гипотез</a>
+  <ul class="collapse">
+  <li><a href="#нулевая-и-альтернативная-гипотезы" id="toc-нулевая-и-альтернативная-гипотезы" class="nav-link" data-scroll-target="#нулевая-и-альтернативная-гипотезы">5.1. Нулевая и альтернативная гипотезы</a></li>
+  <li><a href="#односторонние-и-двусторонние-гипотезы" id="toc-односторонние-и-двусторонние-гипотезы" class="nav-link" data-scroll-target="#односторонние-и-двусторонние-гипотезы">5.2. Односторонние и двусторонние гипотезы</a></li>
+  <li><a href="#т5.3.-статистический-критерий" id="toc-т5.3.-статистический-критерий" class="nav-link" data-scroll-target="#т5.3.-статистический-критерий">т5.3. Статистический критерий</a></li>
+  <li><a href="#уровень-значимости-и-критическая-область" id="toc-уровень-значимости-и-критическая-область" class="nav-link" data-scroll-target="#уровень-значимости-и-критическая-область">5.4. Уровень значимости и критическая область</a></li>
+  <li><a href="#p-value-и-его-интерпретация" id="toc-p-value-и-его-интерпретация" class="nav-link" data-scroll-target="#p-value-и-его-интерпретация">5.5. p-value и его интерпретация</a></li>
+  <li><a href="#различия-между-уровнем-значимости-и-p-value" id="toc-различия-между-уровнем-значимости-и-p-value" class="nav-link" data-scroll-target="#различия-между-уровнем-значимости-и-p-value">5.6. Различия между уровнем значимости и p-value</a></li>
+  <li><a href="#интерпретация-результатов-проверки-гипотез" id="toc-интерпретация-результатов-проверки-гипотез" class="nav-link" data-scroll-target="#интерпретация-результатов-проверки-гипотез">5.7. Интерпретация результатов проверки гипотез</a></li>
+  <li><a href="#проверка-гипотез-посредством-моделирования" id="toc-проверка-гипотез-посредством-моделирования" class="nav-link" data-scroll-target="#проверка-гипотез-посредством-моделирования">5.8. Проверка гипотез посредством моделирования</a></li>
+  </ul></li>
+  <li><a href="#проверка-предположений-о-распределении" id="toc-проверка-предположений-о-распределении" class="nav-link" data-scroll-target="#проверка-предположений-о-распределении">6. Проверка предположений о распределении</a>
+  <ul class="collapse">
+  <li><a href="#визуальный-анализ-распределения" id="toc-визуальный-анализ-распределения" class="nav-link" data-scroll-target="#визуальный-анализ-распределения">6.1. Визуальный анализ распределения</a></li>
+  <li><a href="#как-построить-и-прочитать-qq-plot" id="toc-как-построить-и-прочитать-qq-plot" class="nav-link" data-scroll-target="#как-построить-и-прочитать-qq-plot">6.2. Как построить и прочитать Q–Q plot</a></li>
+  <li><a href="#критерий-шапироуилка" id="toc-критерий-шапироуилка" class="nav-link" data-scroll-target="#критерий-шапироуилка">6.3. Критерий Шапиро–Уилка</a></li>
+  <li><a href="#почему-стоит-начинать-с-графиков" id="toc-почему-стоит-начинать-с-графиков" class="nav-link" data-scroll-target="#почему-стоит-начинать-с-графиков">5.4. Почему стоит начинать с графиков</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<main class="content column-page-left" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Проверка статистических гипотез</h1>
+</div>
+
+
+
+<div class="quarto-title-meta column-page-left">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.6.0
+✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+✔ lubridate 1.9.5     ✔ tidyr     1.3.2
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="вычисление-вероятностей" class="level2">
+<h2 class="anchored" data-anchor-id="вычисление-вероятностей">4. Вычисление вероятностей</h2>
+<p>Если известно распределение случайной величины, мы можем вычислять вероятности того, что она примет значения из определённого множества или интервала.</p>
+<p>Способ вычисления вероятностей зависит от того, является случайная величина дискретной или непрерывной.</p>
+<section id="вероятности-для-дискретных-случайных-величин" class="level3">
+<h3 class="anchored" data-anchor-id="вероятности-для-дискретных-случайных-величин">4.1. Вероятности для дискретных случайных величин</h3>
+<p>Рассмотрим количество мутаций, возникающих на некотором участке ДНК за определённый период времени. Предположим, что эта случайная величина имеет распределение Пуассона с параметром <span class="math inline">\(lambda=3\)</span>:</p>
+<p><span class="math display">\[X\sim \operatorname{Pois}(3).\]</span></p>
+<p>В таком случае мы можем вычислить вероятность возникновения определённого количества мутаций.</p>
+<p><span class="math display">\[P(X=k)=\frac{\lambda^k e^{-\lambda}}{k!}.\]</span></p>
+<p>Вычислим вероятность возникновения ровно трёх мутаций:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dpois</span>(<span class="dv">3</span>, <span class="at">lambda =</span> <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2240418</code></pre>
+</div>
+</div>
+<p>Для дискретной случайной величины вероятность попадания в некоторое множество значений можно вычислить как сумму соответствующих вероятностей.</p>
+<p>Например, вероятность возникновения не более двух мутаций: <span class="math display">\[P(X\leq 2)=P(X=0)+P(X=1)+P(X=2).\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sum</span>(<span class="fu">dpois</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">2</span>, <span class="at">lambda =</span> <span class="dv">3</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.4231901</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>poisson_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">k =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>, <span class="at">probability =</span> <span class="fu">dpois</span>(k, <span class="dv">3</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">event =</span> <span class="fu">case_when</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    k <span class="sc">&lt;=</span> <span class="dv">2</span> <span class="sc">~</span> <span class="st">"X ≤ 2"</span>,</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    k <span class="sc">==</span> <span class="dv">3</span> <span class="sc">~</span> <span class="st">"X = 3"</span>,</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Другие значения"</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(poisson_data, <span class="fu">aes</span>(k, probability, <span class="at">fill =</span> event)) <span class="sc">+</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">width =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"X ≤ 2"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"X = 3"</span> <span class="ot">=</span> <span class="st">"#D55E00"</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                               <span class="st">"Другие значения"</span> <span class="ot">=</span> <span class="st">"grey80"</span>)) <span class="sc">+</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">12</span>) <span class="sc">+</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Количество мутаций"</span>, <span class="at">y =</span> <span class="st">"P(X = k)"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="плотность-распределения-непрерывной-случайной-величины" class="level3">
+<h3 class="anchored" data-anchor-id="плотность-распределения-непрерывной-случайной-величины">4.2. Плотность распределения непрерывной случайной величины</h3>
+<p>Для непрерывной случайной величины ситуация несколько отличается. Она может принимать бесконечное множество значений, поэтому вероятность любого отдельного значения равна нулю:</p>
+<p><span class="math display">\[P(X=x)=0.\]</span></p>
+<p>Для описания распределений непрерывных случайных величин используется функция плотности вероятности <span class="math inline">\(f(x)\)</span>.</p>
+<p>Функция плотности обладает двумя основными свойствами:</p>
+<p><span class="math display">\[f(x)\geq 0,
+\\
+\int_{-\infty}^{+\infty}f(x)\,dx=1.\]</span></p>
+<p>Вероятность попадания случайной величины в некоторый интервал определяется площадью под графиком функции плотности:</p>
+<p><span class="math display">\[P(a\leq X\leq b)=\int_a^b f(x)\,dx.\]</span></p>
+<p>Вернёмся к примеру с концентрацией белка:</p>
+<p><span class="math display">\[X\sim N(50,10^2).\]</span></p>
+<p>Вычислим вероятность того, что концентрация белка окажется в интервале от 40 до 60 нг/мл.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>) <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6826895</code></pre>
+</div>
+</div>
+<p><em>Обратите внимание:</em> значение функции плотности в конкретной точке не является вероятностью. Вероятность определяется площадью под графиком плотности на соответствующем интервале.</p>
+</section>
+<section id="функция-распределения" class="level3">
+<h3 class="anchored" data-anchor-id="функция-распределения">4.3. Функция распределения</h3>
+<p><em>Функция распределения</em> <span class="math inline">\(F(x)\)</span> определяет вероятность того, что случайная величина примет значение, не превышающее <span class="math inline">\(x\)</span>:</p>
+<p><span class="math display">\[F(x)=P(X\leq x).\]</span></p>
+<p>Для непрерывной случайной величины:</p>
+<p><span class="math display">\[F(x)=\int_{-\infty}^{x}f(t)\,dt.\]</span></p>
+<p>Зная функцию распределения, мы можем вычислять вероятности попадания случайной величины в различные интервалы.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Событие</th>
+<th style="text-align: right;">Вероятность</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(X\leq a\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(F(a)\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(X&gt;a\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1-F(a)\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a&lt;X\leq b\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(F(b)-F(a)\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>Функция распределения определена как для непрерывных, так и для дискретных случайных величин.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cdf_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">90</span>, <span class="fl">0.1</span>), <span class="at">F =</span> <span class="fu">pnorm</span>(x, <span class="dv">50</span>, <span class="dv">10</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(cdf_data, <span class="fu">aes</span>(x, F)) <span class="sc">+</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">linewidth =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">60</span>, <span class="at">xend =</span> <span class="dv">60</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">yend =</span> <span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>),</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">10</span>, <span class="at">xend =</span> <span class="dv">60</span>, <span class="at">y =</span> <span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>           <span class="at">yend =</span> <span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"point"</span>, <span class="at">x =</span> <span class="dv">60</span>, <span class="at">y =</span> <span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">size =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">35</span>, <span class="at">y =</span> <span class="fl">0.9</span>, <span class="at">label =</span> <span class="st">"F(60) ≈ 0.8413"</span>) <span class="sc">+</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>, <span class="at">y =</span> <span class="st">"F(x) = P(X ≤ x)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Рассмотрим несколько примеров вычисления вероятностей в R.</p>
+<p>Вероятность того, что концентрация белка не превышает 60 нг/мл:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.8413447</code></pre>
+</div>
+</div>
+<p>Вероятность того, что концентрация белка превышает 60 нг/мл:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>,</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.1586553</code></pre>
+</div>
+</div>
+<p>Вероятность попадания в интервал от 40 до 60 нг/мл:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>) <span class="sc">-</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pnorm</span>(<span class="dv">40</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6826895</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>normal_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">90</span>, <span class="fl">0.1</span>), <span class="at">density =</span> <span class="fu">dnorm</span>(x, <span class="dv">50</span>, <span class="dv">10</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(normal_data, <span class="fu">aes</span>(x, density)) <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(normal_data, <span class="fu">between</span>(x, <span class="dv">40</span>, <span class="dv">60</span>)),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="dv">40</span>, <span class="dv">60</span>), <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">50</span>, <span class="at">y =</span> <span class="fl">0.018</span>,</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> (<span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="dv">50</span>, <span class="dv">10</span>) <span class="sc">-</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>                                      <span class="fu">pnorm</span>(<span class="dv">40</span>, <span class="dv">50</span>, <span class="dv">10</span>)), <span class="dv">2</span>), <span class="st">"%"</span>)) <span class="sc">+</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Таким образом, около 68% значений нормально распределённой случайной величины находятся в пределах одного стандартного отклонения от математического ожидания.</p>
+<p>Правило трёх сигм:</p>
+<p><img src="images/clipboard-3649437924.png" class="img-fluid"></p>
+</section>
+<section id="квантили-распределения" class="level3">
+<h3 class="anchored" data-anchor-id="квантили-распределения">4.4. Квантили распределения</h3>
+<p>До сих пор мы решали задачу вычисления вероятности по заданному значению случайной величины. Однако часто возникает обратная задача:</p>
+<blockquote class="blockquote">
+<p>Необходимо найти значение случайной величины, соответствующее заданной вероятности.</p>
+</blockquote>
+<p>Квантиль уровня <span class="math inline">\(\beta\)</span> непрерывного строго возрастающего распределения – значение <span class="math inline">\(q_\beta\)</span>, для которого выполняется:</p>
+<p><span class="math display">\[P(X\leq q_\beta)=p.\]</span> Или, используя функцию распределения:</p>
+<p><span class="math display">\[F(q_\beta)=p.\]</span></p>
+<p>Например, квантиль уровня 0,95 соответствует значению, ниже которого находится 95% вероятностной массы распределения.</p>
+<p>Для вычисления квантилей нормального распределения в R используется функция qnorm().</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.95</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 66.44854</code></pre>
+</div>
+</div>
+<p>Таким образом, в рамках рассматриваемой модели вероятность того, что концентрация белка превысит 66,45 нг/мл, составляет 5%.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>q95 <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.95</span>, <span class="dv">50</span>, <span class="dv">10</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>quantile_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">sort</span>(<span class="fu">c</span>(<span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">90</span>, <span class="fl">0.1</span>), q95)),</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>                        <span class="at">density =</span> <span class="fu">dnorm</span>(x, <span class="dv">50</span>, <span class="dv">10</span>))</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(quantile_data, <span class="fu">aes</span>(x, density)) <span class="sc">+</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(quantile_data, x <span class="sc">&lt;=</span> q95),</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>            <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(quantile_data, x <span class="sc">&gt;=</span> q95),</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">fill =</span> <span class="st">"#D55E00"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> q95, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">50</span>, <span class="at">y =</span> <span class="fl">0.02</span>, <span class="at">label =</span> <span class="st">"95%"</span>) <span class="sc">+</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> <span class="dv">73</span>, <span class="at">y =</span> <span class="fl">0.012</span>, <span class="at">label =</span> <span class="st">"5%"</span>) <span class="sc">+</span></span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>,</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"Квантиль уровня 0.95:"</span>, <span class="fu">round</span>(q95, <span class="dv">2</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>С квантилями мы уже встречались при описании выборок. Медиана соответствует квантилю уровня 0,5, а первый и третий квартили – квантилям уровней 0,25 и 0,75.</p>
+<p>При этом необходимо различать теоретические квантили распределения и выборочные квантили, вычисляемые по наблюдениям.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Теоретические квартили</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>),</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 43.2551 50.0000 56.7449</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Выборочные квартили</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>x <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(x, <span class="at">probs =</span> <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     25%      50%      75% 
+46.00489 48.99608 60.69994 </code></pre>
+</div>
+</div>
+</section>
+<section id="работа-с-распределениями-в-r" class="level3">
+<h3 class="anchored" data-anchor-id="работа-с-распределениями-в-r">4.5. Работа с распределениями в R</h3>
+<p>Для большинства стандартных вероятностных распределений в R предусмотрены четыре типа функций.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 37%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Префикс</th>
+<th>Назначение</th>
+<th>Нормальное</th>
+<th style="text-align: right;">Пуассона</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">d</td>
+<td>Плотность или вероятность отдельного значения</td>
+<td>dnorm()</td>
+<td style="text-align: right;">dpois()</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">p</td>
+<td>Функция распределения</td>
+<td>pnorm()</td>
+<td style="text-align: right;">ppois()</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">q</td>
+<td>Квантили распределения</td>
+<td>qnorm()</td>
+<td style="text-align: right;">qpois()</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">r</td>
+<td>Генерация случайных значений</td>
+<td>rnorm()</td>
+<td style="text-align: right;">rpois()</td>
+</tr>
+</tbody>
+</table>
+<p>Аналогичные функции существуют для биномиального (binom), экспоненциального (exp), логнормального (lnorm) распределений, распределения Стьюдента (t) и многих других.</p>
+<section id="визуализация-нормального-распределения-в-r" class="level4">
+<h4 class="anchored" data-anchor-id="визуализация-нормального-распределения-в-r">Визуализация нормального распределения в R</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> <span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">90</span>, <span class="at">by =</span> <span class="fl">0.1</span>),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">density =</span> <span class="fu">dnorm</span>(x, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> density)) <span class="sc">+</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> <span class="fu">filter</span>(df, x <span class="sc">&gt;=</span> <span class="dv">60</span>),</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">alpha =</span> <span class="fl">0.4</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(</span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">xintercept =</span> <span class="dv">60</span>,</span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span></span>
+<span id="cb26-16"><a href="#cb26-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb26-17"><a href="#cb26-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb26-18"><a href="#cb26-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>,</span>
+<span id="cb26-19"><a href="#cb26-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Плотность вероятности"</span></span>
+<span id="cb26-20"><a href="#cb26-20" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb26-21"><a href="#cb26-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Если мы можем вычислить вероятность получения тех или иных значений в рамках предполагаемого распределения, то можем оценить, насколько полученные наблюдения согласуются с этим распределением. На этом принципе основана проверка статистических гипотез.</p>
+</section>
+</section>
+</section>
+<section id="проверка-статистических-гипотез" class="level2">
+<h2 class="anchored" data-anchor-id="проверка-статистических-гипотез">5. Проверка статистических гипотез</h2>
+<p>Предположим, что на основании многолетних наблюдений установлено, что при обычных условиях pH воды в некотором водоёме приближённо описывается нормальным распределением:</p>
+<p><span class="math display">\[X\sim N(8,0.74^2).\]</span></p>
+<p>В ходе очередного исследования было получено значение pH, равное 10.</p>
+<p>Возникает вопрос:</p>
+<blockquote class="blockquote">
+<p>Можно ли объяснить полученное значение естественной вариабельностью pH или имеются основания предполагать, что условия в водоёме изменились?</p>
+</blockquote>
+<p>Само по себе отличие наблюдаемого значения от математического ожидания не является основанием для вывода об изменении условий в водоёме. Даже при неизменных условиях значения pH могут различаться. Однако, зная предполагаемое распределение, мы можем оценить, насколько необычным является полученное наблюдение.</p>
+<section id="нулевая-и-альтернативная-гипотезы" class="level3">
+<h3 class="anchored" data-anchor-id="нулевая-и-альтернативная-гипотезы">5.1. Нулевая и альтернативная гипотезы</h3>
+<p><strong>Статистическая гипотеза</strong> – предположение о распределении случайной величины или о его параметрах, которое проверяется на основании наблюдаемых данных.</p>
+<p>При проверке статистических гипотез формулируются две (или больше) конкурирующие гипотезы:</p>
+<ul>
+<li>Нулевая гипотеза <span class="math inline">\((H_0)\)</span> – предположение, согласованность которого с наблюдаемыми данными мы проверяем.</li>
+<li>Альтернативная гипотеза <span class="math inline">\((H_1)\)</span> – предположение, в пользу которого могут свидетельствовать данные при отклонении нулевой гипотезы.</li>
+</ul>
+<p>В нашем примере предположим, что распределение pH остаётся нормальным, а его стандартное отклонение не изменяется. Нас интересует возможное изменение математического ожидания.</p>
+<p>Нулевая гипотеза: <span class="math display">\[H_0:\mu=8\]</span></p>
+<p>Альтернативная гипотеза: <span class="math display">\[H_1:\mu\neq 8.\]</span> В данном случае нулевая гипотеза предполагает отсутствие изменения среднего уровня pH, а альтернативная – наличие такого изменения.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>mu0 <span class="ot">&lt;-</span> <span class="dv">8</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>sigma0 <span class="ot">&lt;-</span> <span class="fl">0.74</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>x_obs <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>null_data <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">x =</span> <span class="fu">sort</span>(<span class="fu">c</span>(<span class="fu">seq</span>(<span class="fl">4.5</span>, <span class="fl">11.5</span>, <span class="at">by =</span> <span class="fl">0.01</span>), x_obs)),</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>                    <span class="at">density =</span> <span class="fu">dnorm</span>(x, mu0, sigma0))</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(null_data, <span class="fu">aes</span>(x, density)) <span class="sc">+</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> mu0, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> x_obs, <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"pH"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>,</span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Нулевая модель: μ = 8; наблюдение: pH = 10"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-15-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Нулевая гипотеза не обязательно предполагает отсутствие различий или эффектов. Например, она может заключаться в том, что случайная величина имеет нормальное распределение или что вероятность некоторого события равна заданному значению.</p>
+</section>
+<section id="односторонние-и-двусторонние-гипотезы" class="level3">
+<h3 class="anchored" data-anchor-id="односторонние-и-двусторонние-гипотезы">5.2. Односторонние и двусторонние гипотезы</h3>
+<p>В зависимости от поставленной исследовательской задачи нас могут интересовать как любые изменения изучаемого параметра, так и изменения в определённом направлении.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Исследовательский вопрос</th>
+<th><span class="math inline">\(H_0\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(H_1\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Изменился ли средний pH?</td>
+<td><span class="math inline">\(\mu=8\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\mu\neq8\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Увеличился ли средний pH?</td>
+<td><span class="math inline">\(\mu\leq8\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\mu&gt;8\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Уменьшился ли средний pH?</td>
+<td><span class="math inline">\(\mu\geq8\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(\mu&lt;8\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>tails <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">test =</span> <span class="fu">c</span>(<span class="st">"Правосторонний"</span>, <span class="st">"Левосторонний"</span>, <span class="st">"Двусторонний"</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">z =</span> <span class="fu">sort</span>(<span class="fu">unique</span>(<span class="fu">c</span>(<span class="fu">seq</span>(<span class="sc">-</span><span class="dv">4</span>, <span class="dv">4</span>, <span class="fl">0.01</span>), <span class="fu">qnorm</span>(<span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.05</span>, <span class="fl">0.95</span>, <span class="fl">0.975</span>)))))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">density =</span> <span class="fu">dnorm</span>(z),</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">region =</span> <span class="fu">case_when</span>(</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>      test <span class="sc">==</span> <span class="st">"Правосторонний"</span> <span class="sc">&amp;</span> z <span class="sc">&gt;=</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">~</span> <span class="st">"Правый хвост"</span>,</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>      test <span class="sc">==</span> <span class="st">"Левосторонний"</span> <span class="sc">&amp;</span> z <span class="sc">&lt;=</span> <span class="fu">qnorm</span>(alpha) <span class="sc">~</span> <span class="st">"Левый хвост"</span>,</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>      test <span class="sc">==</span> <span class="st">"Двусторонний"</span> <span class="sc">&amp;</span> z <span class="sc">&gt;=</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> alpha<span class="sc">/</span><span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Правый хвост"</span>,</span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>      test <span class="sc">==</span> <span class="st">"Двусторонний"</span> <span class="sc">&amp;</span> z <span class="sc">&lt;=</span> <span class="fu">qnorm</span>(alpha<span class="sc">/</span><span class="dv">2</span>) <span class="sc">~</span> <span class="st">"Левый хвост"</span>,</span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="st">"Нет"</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tails, <span class="fu">aes</span>(z, density)) <span class="sc">+</span></span>
+<span id="cb28-19"><a href="#cb28-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(tails, region <span class="sc">!=</span> <span class="st">"Нет"</span>),</span>
+<span id="cb28-20"><a href="#cb28-20" aria-hidden="true" tabindex="-1"></a>            <span class="fu">aes</span>(<span class="at">group =</span> region), <span class="at">fill =</span> <span class="st">"#D55E00"</span>, <span class="at">alpha =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
+<span id="cb28-21"><a href="#cb28-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb28-22"><a href="#cb28-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> test, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb28-23"><a href="#cb28-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Z"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>,</span>
+<span id="cb28-24"><a href="#cb28-24" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Критические области при α = 0.05"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Важно:</strong> Выбор альтернативной гипотезы определяется исследовательским вопросом и должен осуществляться до анализа результатов эксперимента.</p>
+<p>Например, нельзя выбирать правостороннюю альтернативу только потому, что наблюдаемое значение оказалось выше ожидаемого.</p>
+</section>
+<section id="т5.3.-статистический-критерий" class="level3">
+<h3 class="anchored" data-anchor-id="т5.3.-статистический-критерий">т5.3. Статистический критерий</h3>
+<p>Для проверки статистической гипотезы необходимо определить правило, согласно которому на основании наблюдаемых данных будет приниматься решение об отклонении нулевой гипотезы.</p>
+<p><strong>Статистический критерий</strong> – правило, позволяющее на основании выборочных данных принять решение об отклонении или неотклонении нулевой гипотезы.</p>
+<p>В основе большинства статистических критериев лежит вычисление некоторой числовой характеристики наблюдаемых данных.</p>
+<p><strong>Статистика критерия</strong> – функция от выборочных данных, значение которой используется для принятия решения при проверке статистической гипотезы.</p>
+<p><span class="math display">\[T=T(X_1,X_2,\ldots,X_n).\]</span></p>
+<p>В рассматриваемом примере мы располагаем только одним наблюдением. В качестве статистики критерия можно использовать непосредственно значение pH:</p>
+<p><span class="math display">\[T(X)=X.\]</span></p>
+<p>Наблюдаемое значение статистики: <span class="math display">\[t_{\text{obs}}=10\]</span></p>
+<p>В более сложных задачах в качестве статистики критерия могут использоваться:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Задача</th>
+<th style="text-align: right;">Возможная статистика критерия</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Сравнение среднего с заданным значением</td>
+<td style="text-align: right;">Выборочное среднее или его стандартизованное отклонение</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Сравнение двух групп</td>
+<td style="text-align: right;">Разность выборочных средних</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Сравнение дисперсий</td>
+<td style="text-align: right;">Отношение выборочных дисперсий</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Оценка взаимосвязи признаков</td>
+<td style="text-align: right;">Коэффициент корреляции</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Сравнение нескольких групп</td>
+<td style="text-align: right;">Отношение оценок межгрупповой и внутригрупповой вариабельности</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Для проверки гипотезы необходимо знать, какие значения может принимать статистика критерия и с какими вероятностями они возникают при справедливости нулевой гипотезы.</strong></p>
+<p>Распределение статистики критерия при справедливости нулевой гипотезы называется <strong>нулевым распределением</strong> (null distribution).</p>
+<p>Именно с этим распределением мы сопоставляем наблюдаемое значение статистики.</p>
+</section>
+<section id="уровень-значимости-и-критическая-область" class="level3">
+<h3 class="anchored" data-anchor-id="уровень-значимости-и-критическая-область">5.4. Уровень значимости и критическая область</h3>
+<p>Предположим, что нас интересует повышение среднего уровня pH:</p>
+<p><span class="math display">\[H_0:\mu\leq8,
+\\
+H_1:\mu&gt;8.\]</span></p>
+<p>Чем больше наблюдаемое значение pH, тем сильнее оно свидетельствует против нулевой гипотезы в пользу выбранной альтернативы.</p>
+<p>Необходимо определить пороговое значение, при превышении которого мы будем отвергать нулевую гипотезу.</p>
+<p>Уровень значимости <span class="math inline">\(\alpha\)</span> – заранее заданная максимально допустимая вероятность отклонения верной нулевой гипотезы.</p>
+<p>Наиболее часто используются следующие уровни значимости:</p>
+<p><span class="math display">\[\alpha=0.05,\quad 0.01,\quad 0.001.\]</span></p>
+<p><strong>Критическая область</strong> – множество значений статистики критерия, при попадании в которое нулевая гипотеза отвергается.</p>
+<p>Границы критической области определяются критическими значениями статистики.</p>
+<p>Пусть <span class="math inline">\(\alpha=0.05\)</span>. В нашем примере критическое значение можно вычислить как квантиль уровня <span class="math inline">\(1-\alpha\)</span> нормального распределения с математическим ожиданием 8 и стандартным отклонением 0,74:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>alpha <span class="ot">&lt;-</span> <span class="fl">0.05</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>critical_value <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span> <span class="sc">-</span> alpha,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean =</span> <span class="dv">8</span>,</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd =</span> <span class="fl">0.74</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>critical_value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9.217192</code></pre>
+</div>
+</div>
+<p>Получаем: <span class="math display">\[t_{\text{crit}}\approx9.217\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>critical <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> alpha, <span class="at">mean =</span> mu0, <span class="at">sd =</span> sigma0)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>critical</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 9.217192</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>critical_data <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  null_data,</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">x =</span> critical, <span class="at">density =</span> <span class="fu">dnorm</span>(critical, mu0, sigma0))</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">arrange</span>(x)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(critical_data, <span class="fu">aes</span>(x, density)) <span class="sc">+</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(critical_data, x <span class="sc">&gt;=</span> critical),</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">fill =</span> <span class="st">"#D55E00"</span>, <span class="at">alpha =</span> <span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> critical, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> x_obs, <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"pH"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>,</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"Критическое значение:"</span>, <span class="fu">round</span>(critical, <span class="dv">3</span>),</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"| Наблюдение:"</span>, x_obs))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Таким образом, правило принятия решения имеет вид:</p>
+<p><span class="math display">\[\begin{cases}
+t_{\text{obs}}&gt;9.217 &amp; \text{отвергаем }H_0,\\
+t_{\text{obs}}\leq9.217 &amp; \text{не отвергаем }H_0.
+\end{cases}\]</span></p>
+<p>Поскольку наблюдаемое значение pH равно 10, оно попадает в критическую область. Следовательно, на уровне значимости 0,05 мы отвергаем нулевую гипотезу.</p>
+<p>Важно, что попадание в критическую область возможно даже при справедливости нулевой гипотезы. Именно поэтому статистический вывод всегда связан с возможностью ошибочного решения.</p>
+</section>
+<section id="p-value-и-его-интерпретация" class="level3">
+<h3 class="anchored" data-anchor-id="p-value-и-его-интерпретация">5.5. p-value и его интерпретация</h3>
+<p>Вместо сравнения наблюдаемого значения статистики с критическим значением можно вычислить вероятность получения столь же или ещё более экстремального значения статистики при справедливости нулевой гипотезы.</p>
+<p>Эта вероятность называется <strong>p-value</strong> (достигнутый уровень значимости).</p>
+<p>Экстремальность значения статистики определяется выбранной альтернативной гипотезой.</p>
+<p>Для нашего правостороннего критерия: <span class="math display">\[p=P(X\geq x_{\text{obs}}\mid\mu=8).\]</span></p>
+<p>Вычислим p-value для наблюдаемого значения pH, равного 10:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="dv">10</span>,</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean =</span> <span class="dv">8</span>,</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd =</span> <span class="fl">0.74</span>,</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower.tail =</span> <span class="cn">FALSE</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>p_value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.003438912</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>p_value <span class="ot">&lt;-</span> <span class="fu">pnorm</span>(x_obs, <span class="at">mean =</span> mu0, <span class="at">sd =</span> sigma0, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>p_value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.003438912</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(null_data, <span class="fu">aes</span>(x, density)) <span class="sc">+</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_area</span>(<span class="at">data =</span> <span class="fu">filter</span>(null_data, x <span class="sc">&gt;=</span> x_obs),</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">fill =</span> <span class="st">"#D55E00"</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> x_obs, <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"pH"</span>, <span class="at">y =</span> <span class="st">"Плотность"</span>,</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"Площадь правого хвоста: p ="</span>, <span class="fu">signif</span>(p_value, <span class="dv">3</span>)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-20-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Таким образом, если средний уровень pH равен 8 и справедлива предполагаемая вероятностная модель, вероятность получения значения pH, равного 10 или превышающего его, составляет около 0,0034.</p>
+<p>Для составной нулевой гипотезы <span class="math inline">\(\mu\leq8\)</span> эта вероятность максимальна при <span class="math inline">\(\mu=8\)</span>, поэтому именно это значение используется при расчёте.</p>
+<p>Правило принятия решения:</p>
+<p><span class="math display">\[\begin{cases}
+p\leq\alpha &amp; \text{отвергаем }H_0,\\
+p&gt;\alpha &amp; \text{не отвергаем }H_0.
+\end{cases}\]</span></p>
+<p>Поскольку полученное p-value меньше выбранного уровня значимости, мы отвергаем нулевую гипотезу.</p>
+<section id="вычисление-p-value-для-двустороннего-критерия" class="level4">
+<h4 class="anchored" data-anchor-id="вычисление-p-value-для-двустороннего-критерия">Вычисление p-value для двустороннего критерия</h4>
+<p>Если нас интересует любое изменение среднего уровня pH, необходимо рассматривать отклонения от математического ожидания в обе стороны.</p>
+<p><span class="math display">\[H_0:\mu=8,
+\\
+H_1:\mu\neq8.\]</span></p>
+<p>Наблюдаемое значение pH отличается от математического ожидания на две единицы. Столь же экстремальным в противоположном направлении будет значение pH, равное 6.</p>
+<p><span class="math display">\[p=P(X\leq6)+P(X\geq10).\]</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">6</span>, <span class="at">mean =</span> <span class="dv">8</span>, <span class="at">sd =</span> <span class="fl">0.74</span>) <span class="sc">+</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pnorm</span>(<span class="dv">10</span>, <span class="at">mean =</span> <span class="dv">8</span>, <span class="at">sd =</span> <span class="fl">0.74</span>,</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.006877823</code></pre>
+</div>
+</div>
+<p>Или, учитывая симметричность нормального распределения:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> <span class="fu">pnorm</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="dv">10</span>,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean =</span> <span class="dv">8</span>,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd =</span> <span class="fl">0.74</span>,</span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">lower.tail =</span> <span class="cn">FALSE</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.006877823</code></pre>
+</div>
+</div>
+<p>Обратите внимание, что удвоение одностороннего p-value в данном примере возможно благодаря симметричности нулевого распределения и соответствующему определению двусторонней “экстремальности”. Это не универсальное правило для всех статистических критериев.</p>
+</section>
+</section>
+<section id="различия-между-уровнем-значимости-и-p-value" class="level3">
+<h3 class="anchored" data-anchor-id="различия-между-уровнем-значимости-и-p-value">5.6. Различия между уровнем значимости и p-value</h3>
+<p>Уровень значимости и p-value тесно связаны, однако имеют принципиально различный смысл.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 65%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Уровень значимости (<span class="math inline">\(\alpha\)</span>)</th>
+<th style="text-align: right;">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Задаётся до анализа данных</td>
+<td style="text-align: right;">Вычисляется по наблюдаемым данным</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Определяет критическую область</td>
+<td style="text-align: right;">Характеризует “экстремальность” наблюдаемой статистики относительно нулевого распределения</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Контролирует вероятность ошибки I рода</td>
+<td style="text-align: right;">Используется для принятия решения об отклонении <span class="math inline">\(H_0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Не зависит от конкретного результата эксперимента</td>
+<td style="text-align: right;">Может изменяться при повторении эксперимента</td>
+</tr>
+</tbody>
+</table>
+<p>p-value также можно интерпретировать как наименьший уровень значимости, при котором нулевая гипотеза была бы отвергнута данным критерием.</p>
+</section>
+<section id="интерпретация-результатов-проверки-гипотез" class="level3">
+<h3 class="anchored" data-anchor-id="интерпретация-результатов-проверки-гипотез">5.7. Интерпретация результатов проверки гипотез</h3>
+<p>Результатом проверки статистической гипотезы является одно из двух решений:</p>
+<ul>
+<li>отвергнуть нулевую гипотезу;</li>
+<li>не отвергать нулевую гипотезу.</li>
+</ul>
+<p>Если нулевая гипотеза отвергается, результат называется <em>статистически значимым</em> при выбранном уровне значимости.</p>
+<p><strong>Важно:</strong> Если нулевая гипотеза не отвергается, это означает, что полученных данных недостаточно для её отклонения. Однако это не доказывает её истинность.</p>
+<section id="распространённые-ошибки-интерпретации-p-value" class="level4">
+<h4 class="anchored" data-anchor-id="распространённые-ошибки-интерпретации-p-value">Распространённые ошибки интерпретации p-value</h4>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 51%">
+<col style="width: 48%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Некорректная интерпретация</th>
+<th style="text-align: right;">Корректная интерпретация</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">p-value – вероятность истинности <span class="math inline">\(H_0\)</span></td>
+<td style="text-align: right;">p-value вычисляется в предположении справедливости <span class="math inline">\(H_0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">p-value – вероятность того, что результат получен случайно</td>
+<td style="text-align: right;">p-value характеризует экстремальность наблюдаемой статистики относительно нулевого распределения</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Чем меньше p-value, тем больше биологический эффект</td>
+<td style="text-align: right;">p-value зависит не только от величины эффекта, но и от вариабельности данных, объёма выборки и других факторов</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Если <span class="math inline">\(p&gt;0.05\)</span>, то различий нет</td>
+<td style="text-align: right;">Полученных данных недостаточно для отклонения <span class="math inline">\(H_0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Если <span class="math inline">\(p&lt;0.05\)</span>, результат биологически значим</td>
+<td style="text-align: right;">Статистическая значимость не гарантирует биологической значимости</td>
+</tr>
+</tbody>
+</table>
+<p>В нашем примере можно сделать вывод о том, что полученное значение pH плохо согласуется с предполагаемым фоновым распределением.</p>
+<p>Однако мы не можем только на основании этого результата установить причину изменения pH или доказать наличие загрязнения водоёма.</p>
+</section>
+</section>
+<section id="проверка-гипотез-посредством-моделирования" class="level3">
+<h3 class="anchored" data-anchor-id="проверка-гипотез-посредством-моделирования">5.8. Проверка гипотез посредством моделирования</h3>
+<p>До сих пор мы вычисляли вероятности аналитически, используя известную функцию распределения. Однако существует и другой подход – многократное моделирование случайных наблюдений при справедливости нулевой гипотезы.</p>
+<p>Сгенерируем 100 000 значений pH из предполагаемого фонового распределения.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>n_sim <span class="ot">&lt;-</span> <span class="dv">100000</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>simulated <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  n_sim,</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">mean =</span> <span class="dv">8</span>,</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">sd =</span> <span class="fl">0.74</span></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Определим, какая доля сгенерированных значений оказалась не меньше наблюдаемого значения.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(simulated <span class="sc">&gt;=</span> observed)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.0033</code></pre>
+</div>
+</div>
+<p>Полученная доля является приближённой оценкой соответствующей хвостовой вероятности.</p>
+<p>Визуализируем результаты моделирования:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">value =</span> simulated) <span class="sc">%&gt;%</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> value)) <span class="sc">+</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">binwidth =</span> <span class="fl">0.1</span>,</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"white"</span></span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_function</span>(</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">fun =</span> dnorm,</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">args =</span> <span class="fu">list</span>(<span class="at">mean =</span> <span class="dv">8</span>, <span class="at">sd =</span> <span class="fl">0.74</span>),</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">xintercept =</span> observed,</span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"red"</span>,</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">linetype =</span> <span class="st">"dashed"</span>,</span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">linewidth =</span> <span class="dv">1</span></span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"pH"</span>,</span>
+<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Плотность вероятности"</span></span>
+<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-25-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>С увеличением количества симуляций получаемая оценка вероятности будет, как правило, становиться более точной.</p>
+<p>Таким образом, для вычисления p-value можно использовать как известное теоретическое распределение статистики критерия, так и распределение, построенное посредством моделирования при справедливости нулевой гипотезы.</p>
+<p>Этот подход особенно полезен в тех случаях, когда теоретическое распределение статистики критерия неизвестно или его трудно получить аналитически.</p>
+</section>
+</section>
+<section id="проверка-предположений-о-распределении" class="level2">
+<h2 class="anchored" data-anchor-id="проверка-предположений-о-распределении">6. Проверка предположений о распределении</h2>
+<p>В примере с pH воды мы знали, какое распределение использовать для вычисления вероятностей. А что делать, если в нашем распоряжении только результаты измерений? Насколько хорошо их описывает нормальное распределение?</p>
+<p>Начнём с вопроса, на который можно ответить, просто взглянув на данные.</p>
+<blockquote class="blockquote">
+<p>Все ли наблюдения стоит рассматривать вместе?</p>
+</blockquote>
+<section id="визуальный-анализ-распределения" class="level3">
+<h3 class="anchored" data-anchor-id="визуальный-анализ-распределения">6.1. Визуальный анализ распределения</h3>
+<p>Представим, что мы измерили концентрацию белка в крови 200 мышей. В таблице сохранился номер линии каждой мыши, но для начала посмотрим только на концентрацию. Данные для этого примера смоделируем в R.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>protein <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">line =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Линия A"</span>, <span class="st">"Линия B"</span>), <span class="at">each =</span> <span class="dv">100</span>),</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">concentration =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="dv">40</span>, <span class="dv">4</span>), <span class="fu">rnorm</span>(<span class="dv">100</span>, <span class="dv">60</span>, <span class="dv">4</span>))</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(protein, <span class="fu">aes</span>(<span class="at">x =</span> concentration)) <span class="sc">+</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">2</span>, <span class="at">boundary =</span> <span class="dv">0</span>,</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>                 <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">mean</span>(protein<span class="sc">$</span>concentration),</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>             <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>, <span class="at">y =</span> <span class="st">"Число мышей"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>На гистограмме видны две вершины. Среднее оказалось как раз между ними, там, где наблюдений сравнительно мало. Проверим, как распределены значения у мышей каждой линии.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(protein, <span class="fu">aes</span>(<span class="at">x =</span> concentration, <span class="at">fill =</span> line)) <span class="sc">+</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="dv">2</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"steelblue"</span>, <span class="st">"#D55E00"</span>)) <span class="sc">+</span></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Концентрация белка, нг/мл"</span>, <span class="at">y =</span> <span class="st">"Число мышей"</span>, <span class="at">fill =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"top"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-28-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Теперь видно, откуда взялись две вершины. У мышей линии A значения группируются около 40 нг/мл, у мышей линии B – около 60 нг/мл. Внутри каждой линии мы генерировали наблюдения из нормального распределения. Объединив их, мы получили смесь двух распределений.</p>
+<p>Гистограмма подсказала, какой столбец таблицы стоит изучить. В реальном исследовании мы могли бы так же проверить пол, возраст животных или серию измерений. Сами по себе две вершины ещё не доказывают существование двух биологических групп.</p>
+<p>У гистограммы есть и ограничение. Её вид зависит от ширины интервалов.</p>
+</section>
+<section id="как-построить-и-прочитать-qq-plot" class="level3">
+<h3 class="anchored" data-anchor-id="как-построить-и-прочитать-qq-plot">6.2. Как построить и прочитать Q–Q plot</h3>
+<p>Вернёмся к квантилям из раздела 4. Если нормальная модель подходит, то примерно там, где она предсказывает медиану, мы ожидаем увидеть выборочную медиану. Так же можно сравнить первые квартили, третьи квартили и другие квантили одного и того же уровня.</p>
+<p><strong>Квантильный график (Q–Q plot, quantile–quantile plot)</strong> показывает результаты таких сравнений. Каждая точка отвечает на вопрос: «Какое значение мы ожидали на этом месте в упорядоченной выборке и какое получили?»</p>
+<section id="откуда-берутся-координаты-точек-на-qq-plotе" class="level4">
+<h4 class="anchored" data-anchor-id="откуда-берутся-координаты-точек-на-qq-plotе">Откуда берутся координаты точек на QQ-plot’е?</h4>
+<p>Для начала возьмём пять упорядоченных измерений. Сопоставим им уровни 0,1, 0,3, 0,5, 0,7 и 0,9. Это середины пяти равных частей интервала от 0 до 1. Так мы избегаем уровней 0 и 1, для которых нормальные квантили бесконечны.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>qq_example <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> <span class="fu">sort</span>(<span class="fu">c</span>(<span class="dv">51</span>, <span class="dv">43</span>, <span class="dv">62</span>, <span class="dv">39</span>, <span class="dv">55</span>)),</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">p =</span> (<span class="fu">seq_along</span>(observed) <span class="sc">-</span> <span class="fl">0.5</span>) <span class="sc">/</span> <span class="fu">length</span>(observed),</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">z =</span> <span class="fu">qnorm</span>(p)</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>qq_example <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">z =</span> <span class="fu">round</span>(z, <span class="dv">2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  observed     p     z
+     &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+1       39   0.1 -1.28
+2       43   0.3 -0.52
+3       51   0.5  0   
+4       55   0.7  0.52
+5       62   0.9  1.28</code></pre>
+</div>
+</div>
+<p>Для третьего наблюдения <span class="math inline">\(p=0.5\)</span>. Медиана стандартного нормального распределения равна нулю, а медиана нашей выборки равна 51. Получаем точку <span class="math inline">\((0, 51)\)</span>. Для последнего наблюдения получаем точку примерно <span class="math inline">\((1.28, 62)\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(qq_example, <span class="fu">aes</span>(z, observed)) <span class="sc">+</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">"p = "</span>, p)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">expand =</span> <span class="fu">expansion</span>(<span class="at">mult =</span> <span class="fu">c</span>(<span class="fl">0.08</span>, <span class="fl">0.2</span>))) <span class="sc">+</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Квантили стандартного нормального распределения"</span>,</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Концентрация белка, нг/мл"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-30-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Пять точек удобны для разбора построения. Судить по ним о форме распределения трудно. Для больших выборок воспользуемся функцией <code>stat_qq()</code>. В разных программах способы выбора уровней могут слегка различаться, особенно при малом объёме выборки.</p>
+</section>
+<section id="почему-мы-ожидаем-увидеть-прямую" class="level4">
+<h4 class="anchored" data-anchor-id="почему-мы-ожидаем-увидеть-прямую">Почему мы ожидаем увидеть прямую?</h4>
+<p>Если <span class="math inline">\(Z\)</span> имеет стандартное нормальное распределение, то величина <span class="math inline">\(X=\mu+\sigma Z\)</span> имеет нормальное распределение со средним <span class="math inline">\(\mu\)</span> и стандартным отклонением <span class="math inline">\(\sigma\)</span>. При таком преобразовании каждый квантиль меняется по тому же правилу.</p>
+<p><span class="math display">\[q_p(X)=\mu+\sigma q_p(Z).\]</span></p>
+<p>Например, для линии A мы задали <span class="math inline">\(\mu=40\)</span> и <span class="math inline">\(\sigma=4\)</span>. Теоретическим квантилям <span class="math inline">\(-1\)</span>, <span class="math inline">\(0\)</span> и <span class="math inline">\(1\)</span> соответствуют концентрации 36, 40 и 44 нг/мл. Эти три точки лежат на одной прямой. Выборочные значения будут немного отличаться от расчётных из-за случайности выборки.</p>
+<p><strong>Прямая не обязана проходить через начало координат или идти под углом 45°.</strong> Её положение зависит от среднего, а наклон – от стандартного отклонения. Функция <code>stat_qq_line()</code> по умолчанию проводит ориентировочную прямую через пары первых и третьих квартилей.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>qq_protein <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  protein <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">panel =</span> <span class="st">"Обе линии вместе"</span>),</span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  protein <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">panel =</span> line)</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(qq_protein, <span class="fu">aes</span>(<span class="at">sample =</span> concentration)) <span class="sc">+</span></span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.75</span>) <span class="sc">+</span></span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> panel, <span class="at">nrow =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Теоретические квантили N(0, 1)"</span>,</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Концентрация белка, нг/мл"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-31-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Сравните три панели. Для каждой линии по отдельности точки в основном следуют за прямой. На общем графике виден резкий переход между двумя скоплениями значений. На гистограмме этот же переход выглядел как провал между вершинами.</p>
+</section>
+<section id="как-выглядят-разные-отклонения-от-нормальности" class="level4">
+<h4 class="anchored" data-anchor-id="как-выглядят-разные-отклонения-от-нормальности">Как выглядят разные отклонения от нормальности?</h4>
+<p>Сначала посмотрите на гистограммы. Попробуйте предсказать, в какой выборке самые большие значения окажутся заметно выше прямой на Q-Q plot.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>examples <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">model =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Нормальное"</span>, <span class="st">"Правая асимметрия"</span>,</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Тяжёлые хвосты"</span>, <span class="st">"Короткие хвосты"</span>), <span class="at">each =</span> <span class="dv">300</span>),</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">value =</span> <span class="fu">c</span>(<span class="fu">rnorm</span>(<span class="dv">300</span>), <span class="fu">rlnorm</span>(<span class="dv">300</span>, <span class="dv">0</span>, <span class="fl">0.6</span>), <span class="fu">rt</span>(<span class="dv">300</span>, <span class="at">df =</span> <span class="dv">3</span>),</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>            <span class="fu">runif</span>(<span class="dv">300</span>, <span class="sc">-</span><span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">model =</span> <span class="fu">factor</span>(model, <span class="at">levels =</span> <span class="fu">unique</span>(model)))</span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-9"><a href="#cb54-9" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(examples, <span class="fu">aes</span>(<span class="at">x =</span> value)) <span class="sc">+</span></span>
+<span id="cb54-10"><a href="#cb54-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">25</span>, <span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb54-11"><a href="#cb54-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> model, <span class="at">scales =</span> <span class="st">"free"</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb54-12"><a href="#cb54-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Значение признака"</span>, <span class="at">y =</span> <span class="st">"Частота"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-32-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(examples, <span class="fu">aes</span>(<span class="at">sample =</span> value)) <span class="sc">+</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">colour =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">alpha =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> model, <span class="at">scales =</span> <span class="st">"free_y"</span>, <span class="at">ncol =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Теоретические квантили N(0, 1)"</span>, <span class="at">y =</span> <span class="st">"Наблюдаемые значения"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-33-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>На графиках различаются шкалы по вертикали. В каждой панели сравнивайте точки с прямой, проведённой для этой выборки.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Что мы видим</th>
+<th style="text-align: left;">Как это можно объяснить</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Точки располагаются примерно вдоль прямой</td>
+<td style="text-align: left;">Явных противоречий с нормальной моделью не видно.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Справа точки резко уходят вверх, слева значения сжаты</td>
+<td style="text-align: left;">Возможна правосторонняя асимметрия.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Левый край уходит вниз, правый – вверх</td>
+<td style="text-align: left;">Крайние значения выражены сильнее, чем ожидается при нормальном распределении.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Левый край уходит вверх, правый – вниз</td>
+<td style="text-align: left;">Оба хвоста короче, чем у нормального распределения.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">От общей картины отклоняются одна или две точки</td>
+<td style="text-align: left;">Стоит проверить соответствующие наблюдения и условия измерения.</td>
+</tr>
+</tbody>
+</table>
+<p>Даже при нормальном распределении крайние точки могут заметно отклоняться от прямой. Чтобы понять, насколько сильно, сгенерируем шесть выборок по 20 наблюдений из одной и той же нормальной модели.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">series =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>, <span class="at">each =</span> <span class="dv">20</span>), <span class="at">value =</span> <span class="fu">rnorm</span>(<span class="dv">120</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">sample =</span> value)) <span class="sc">+</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq_line</span>(<span class="at">color =</span> <span class="st">"#D55E00"</span>) <span class="sc">+</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stat_qq</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>) <span class="sc">+</span></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> series, <span class="at">ncol =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Теоретические квантили N(0, 1)"</span>, <span class="at">y =</span> <span class="st">"Наблюдаемые значения"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-34-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Какой из шести графиков вызвал бы у вас больше всего сомнений, если бы вы не знали, как получены данные?</p>
+</section>
+</section>
+<section id="критерий-шапироуилка" class="level3">
+<h3 class="anchored" data-anchor-id="критерий-шапироуилка">6.3. Критерий Шапиро–Уилка</h3>
+<p>На предыдущих графиках мы увидели отклонения от прямой даже у выборок из нормального распределения. Возникает вопрос, насколько часто при нормальном распределении встречаются отклонения такой силы или ещё более выраженные. Здесь мы возвращаемся к проверке гипотез.</p>
+<p>Предположим, что наблюдения независимы и получены из одного распределения.</p>
+<ul>
+<li><span class="math inline">\(H_0\)</span> – распределение признака в генеральной совокупности нормальное. Его среднее и дисперсия заранее неизвестны.</li>
+<li><span class="math inline">\(H_1\)</span> – распределение признака отличается от нормального.</li>
+</ul>
+<p>Идея критерия Шапиро–Уилка близка к тому, что мы делали при построении Q-Q plot. Упорядочим наблюдения. Сравним самое большое значение с самым маленьким, второе наибольшее – со вторым наименьшим и так далее. Нас интересует, как эти расстояния соотносятся с общим разбросом данных.</p>
+<p><strong>Критерий объединяет разности между симметричными парами с весами, рассчитанными для нормальных выборок данного объёма. Полученную сумму возводят в квадрат и делят на сумму квадратов отклонений от среднего</strong>. Так получают статистику <span class="math inline">\(W\)</span>.</p>
+<p>При нормальном распределении <span class="math inline">\(W\)</span> обычно близка к единице. Чем меньше <span class="math inline">\(W\)</span>, тем сильнее расхождение с нормальной моделью. <strong>Насколько необычно такое значение</strong> <span class="math inline">\(W\)</span>, зависит от объёма выборки. Поэтому единого порога для <span class="math inline">\(W\)</span> нет.</p>
+<p><img src="images/clipboard-2265302184.png" class="img-fluid"></p>
+<p>Так как нас интересует значения статистики критерия <span class="math inline">\(W\)</span> от 1 в меньшую сторону, для вычисления значения p-value необходимо вычислить площадьб под кривой левее наблюдаемого значения статистикик <span class="math inline">\(W\)</span>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(protein<span class="sc">$</span>concentration)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  protein$concentration
+W = 0.91618, p-value = 3.084e-09</code></pre>
+</div>
+</div>
+<p>Теперь сравним результаты для обеих линий вместе и по отдельности.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>qq_protein <span class="sc">%&gt;%</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(panel) <span class="sc">%&gt;%</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">W =</span> <span class="fu">unname</span>(<span class="fu">shapiro.test</span>(concentration)<span class="sc">$</span>statistic),</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_value =</span> <span class="fu">shapiro.test</span>(concentration)<span class="sc">$</span>p.value</span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 4
+  panel                n     W       p_value
+  &lt;chr&gt;            &lt;int&gt; &lt;dbl&gt;         &lt;dbl&gt;
+1 Линия A            100 0.977 0.0806       
+2 Линия B            100 0.996 0.989        
+3 Обе линии вместе   200 0.916 0.00000000308</code></pre>
+</div>
+</div>
+<p>При уровне значимости <span class="math inline">\(\alpha=0.05\)</span> отвергаем гипотезу о нормальности, если <span class="math inline">\(p\leq 0.05\)</span>. При <span class="math inline">\(p&gt;0.05\)</span> данных недостаточно, чтобы её отвергнуть. Большое p-value не доказывает нормальность.</p>
+<p><strong>Что мы узнали бы, если бы сразу вызвали <code>shapiro.test()</code> для всех мышей?</strong> Малое p-value дало бы основания усомниться в нормальности общего распределения. Узнать о двух вершинах и разобраться, как они связаны с линией мышей, помогли графики.</p>
+</section>
+<section id="почему-стоит-начинать-с-графиков" class="level3">
+<h3 class="anchored" data-anchor-id="почему-стоит-начинать-с-графиков">5.4. Почему стоит начинать с графиков</h3>
+<blockquote class="blockquote">
+<p>При малом объёме выборки критерий может пропустить даже заметное отклонение от нормальности. В большой выборке он способен обнаружить небольшую асимметрию, которая мало влияет на интересующую нас оценку.</p>
+</blockquote>
+<p>Проверим это на примере. Будем каждый раз брать данные из одного и того же слегка асимметричного распределения. Менять будем только число наблюдений в выборке. Для каждого объёма повторим эксперимент 300 раз.</p>
+<p>Пример слегка асимметричного распределения:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>assym_distr <span class="ot">&lt;-</span> <span class="fu">rlnorm</span>(<span class="dv">300</span>, <span class="at">meanlog =</span> <span class="dv">0</span>, <span class="at">sdlog =</span> <span class="fl">0.12</span>)</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(<span class="at">value =</span> assym_distr) <span class="sc">%&gt;%</span></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> value)) <span class="sc">+</span></span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">y =</span> <span class="fu">after_stat</span>(density)),</span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">binwidth =</span> <span class="fl">0.01</span>,</span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"steelblue"</span>,</span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"white"</span></span>
+<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-37-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Мы знаем, что распределение, которое порождает наши выборки не является нормальным. Давайте проведем описанную выше симуляцию и оценим долю случаев, в которых мы отклоняем нулевую гипотезу (т.е. считаем, что перед нами не нормальное распределение).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>rejection <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">size =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">30</span>, <span class="dv">100</span>, <span class="dv">300</span>, <span class="dv">1000</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">fraction =</span> <span class="fu">map_dbl</span>(size, <span class="cf">function</span>(n) {</span>
+<span id="cb62-3"><a href="#cb62-3" aria-hidden="true" tabindex="-1"></a>    p_values <span class="ot">&lt;-</span> <span class="fu">replicate</span>(<span class="dv">300</span>, {</span>
+<span id="cb62-4"><a href="#cb62-4" aria-hidden="true" tabindex="-1"></a>      sample_x <span class="ot">&lt;-</span> <span class="fu">rlnorm</span>(n, <span class="at">meanlog =</span> <span class="dv">0</span>, <span class="at">sdlog =</span> <span class="fl">0.12</span>)</span>
+<span id="cb62-5"><a href="#cb62-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">shapiro.test</span>(sample_x)<span class="sc">$</span>p.value</span>
+<span id="cb62-6"><a href="#cb62-6" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb62-7"><a href="#cb62-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mean</span>(p_values <span class="sc">&lt;=</span> <span class="fl">0.05</span>)</span>
+<span id="cb62-8"><a href="#cb62-8" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb62-9"><a href="#cb62-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb62-10"><a href="#cb62-10" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(rejection, <span class="fu">aes</span>(<span class="fu">factor</span>(size), fraction)) <span class="sc">+</span></span>
+<span id="cb62-11"><a href="#cb62-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">fill =</span> <span class="st">"steelblue"</span>, <span class="at">width =</span> <span class="fl">0.65</span>) <span class="sc">+</span></span>
+<span id="cb62-12"><a href="#cb62-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">sprintf</span>(<span class="st">"%.0f%%"</span>, <span class="dv">100</span> <span class="sc">*</span> fraction)), <span class="at">vjust =</span> <span class="sc">-</span><span class="fl">0.4</span>) <span class="sc">+</span></span>
+<span id="cb62-13"><a href="#cb62-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="fl">1.1</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="fl">0.25</span>)) <span class="sc">+</span></span>
+<span id="cb62-14"><a href="#cb62-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Объём одной выборки"</span>, <span class="at">y =</span> <span class="st">"Доля отклонённых гипотез"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="lec_5_hypothesis_testing_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Во всех экспериментах гипотеза о нормальности была ложной. Доля случаев, в которых критерий обнаружил это отклонение, даёт оценку его мощности для выбранного распределения. С увеличением объёма выборки мы получаем больше информации об одной и той же асимметрии.</p>
+<p><strong>Как поступить на практике?</strong> Сначала определите, для каких именно величин важна нормальность. Затем постройте гистограмму и Q-Q plot. Опишите, где и насколько сильно данные расходятся с моделью. Если видны отдельные группы или необычные значения, вернитесь к условиям эксперимента. Формальный критерий поможет оценить только то, насколько убедительны свидетельства против выбранной модели.</p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
