@@ -1,0 +1,229 @@
+---
+pagetitle: "Categorical data and correlation"
+---
+
+# Практикум 9. Критерии согласия и корреляционный анализ
+
+```{r}
+library(ggplot2)
+```
+
+## 1. Критерии согласия
+
+### Задача 1.1
+
+При скрещивании двух гетерозигот `Aa` ожидаем генотипы `AA`, `Aa` и `aa` в соотношении 1:2:1. Это предполагает обычное менделевское наследование и одинаковую вероятность выживания и обнаружения всех генотипов. Генотипировали 200 независимо отобранных потомков.
+
+```{r}
+observed <- c(AA = 46, Aa = 101, aa = 53)
+probabilities <- c(0.25, 0.50, 0.25)
+
+data.frame(
+  probability = probabilities,
+  expected = sum(observed) * probabilities,
+  observed = observed
+)
+```
+
+Для проверки согласия наблюдаемых частот генотипов с ожидаемыми применим $\chi^2$-критерий согласия Пирсона.
+
+```{r}
+chisq.test(observed, p = probabilities)
+```
+
+В другом скрещивании получили 64 особи `AA`, 98 — `Aa` и 38 — `aa`. Проверьте согласие со вторым законом Менделя.
+
+```{r}
+# Your code here
+```
+
+### Задача 1.2
+
+В пилотном исследовании 40 пациентов с бактериальной инфекцией случайно разделили на две группы по 20 человек. Все получали стандартную терапию. В группе `Drug` дополнительно назначили экспериментальный препарат, в группе `Control` — плацебо. Через 7 дней оценили улучшение состояния по заранее заданному клиническому критерию. Каждая строка относится к отдельному пациенту, наблюдения в выборке независимы.
+
+```{r}
+patients <- data.frame(
+  treatment = rep(c("Drug", "Control"), each = 20),
+  outcome = rep(
+    c("Improved", "Not improved", "Improved", "Not improved"),
+    times = c(14, 6, 7, 13)
+  )
+)
+
+trial_table <- table(patients$treatment, patients$outcome)
+trial_table
+```
+
+Независимость исхода от лечения можно проверить с помощью `chisq.test()`.
+
+```{r}
+chisq.test(trial_table)
+```
+
+Было проведено исследование альтернативного препарата. Таблица сопряжённости уже составлена.
+
+```{r}
+alternative_table <- matrix(
+  c(7, 13, 16, 4),
+  nrow = 2,
+  byrow = TRUE,
+  dimnames = list(
+    treatment = c("Control", "Drug"),
+    outcome = c("Improved", "Not improved")
+  )
+)
+alternative_table
+```
+
+Повторите тест для этой таблицы. Отвергаем ли мы нулевую гипотезу при уровне значимости 0.05? А при 0.01?
+
+```{r}
+# Your code here
+```
+
+### Задача 1.3
+
+Для той же таблицы применим точный тест Фишера. Тест обходится без $\chi^2$-приближения и подходит в том числе для малых ожидаемых численностей.
+
+```{r}
+fisher.test(alternative_table)
+```
+
+На малой выборке исследовали комбинацию первых двух препаратов.
+
+```{r}
+combination_table <- matrix(
+  c(6, 3, 1, 8),
+  nrow = 2,
+  byrow = TRUE,
+  dimnames = list(
+    treatment = c("Drug", "Control"),
+    outcome = c("Improved", "Not improved")
+  )
+)
+combination_table
+```
+
+Используя приведённую таблицу сопряжённости, выполните `chisq.test()` и `fisher.test()`. Сравните результаты. Почему выводы могут расходиться?
+
+```{r}
+# Your code here
+```
+
+## 2. Корреляционный анализ
+
+Поработаем с датасетом [Wine Quality](https://archive.ics.uci.edu/dataset/186/wine+quality) — физико-химическими измерениями и оценками качества португальских вин Vinho Verde. Возьмём 4898 образцов белого вина.
+
+Ниже приведены названия столбцов.
+
+- `fixed acidity` — нелетучая кислотность;
+- `volatile acidity` — летучая кислотность;
+- `citric acid` — содержание лимонной кислоты;
+- `residual sugar` — остаточный сахар;
+- `chlorides` — содержание хлоридов;
+- `free sulfur dioxide`, `total sulfur dioxide` — свободный и общий диоксид серы;
+- `density` — плотность;
+- `pH` — показатель кислотности;
+- `sulphates` — содержание сульфатов;
+- `alcohol` — объёмная доля алкоголя, %;
+- `quality` — оценка качества по шкале от 0 до 10.
+
+```{r}
+df <- read.csv("data/winequality-white.csv", sep = ";")
+head(df, 2)
+```
+
+### Задача 2.1
+
+Построим корреляционную матрицу Пирсона и изобразим её в виде тепловой карты.
+
+```{r}
+plot_correlation <- function(cor_matrix) {
+  cor_long <- as.data.frame(as.table(cor_matrix))
+  names(cor_long) <- c("variable_x", "variable_y", "r")
+
+  ggplot(cor_long, aes(x = variable_x, y = variable_y, fill = r)) +
+    geom_tile() +
+    geom_text(aes(label = sprintf("%.2f", r)), size = 2.5) +
+    scale_fill_gradient2(low = "#4477AA", high = "#CC6677", limits = c(-1, 1)) +
+    coord_equal() +
+    labs(x = NULL, y = NULL) +
+    theme_minimal() +
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))
+}
+
+plot_correlation(cor(df))
+```
+
+Постройте аналогичную матрицу Спирмена с помощью `cor()` и изобразите её с помощью `plot_correlation()`.
+
+```{r}
+# Your code here
+```
+
+### Задача 2.2
+
+Рассмотрим связь остаточного сахара и плотности. Добавим на диаграмму рассеяния прямую линейной регрессии с помощью `geom_smooth()`. Доверительный интервал пока отключим.
+
+```{r}
+ggplot(df, aes(x = residual.sugar, y = density)) +
+  geom_point(alpha = 0.25) +
+  geom_smooth(method = "lm", se = FALSE) +
+  theme_minimal()
+```
+
+На сетке 2 × 2 постройте диаграммы рассеяния для пар:
+
+- `alcohol` и `density`;
+- `fixed acidity` и `pH`;
+- `total sulfur dioxide` и `free sulfur dioxide`;
+- `chlorides` и `alcohol`.
+
+```{r}
+# Your code here
+```
+
+### Задача 2.3
+
+Для стандартного теста Пирсона, его p-value и доверительных интервалов предполагается двумерная нормальность. Проверьте распределения остаточного сахара и плотности с помощью теста Шапиро — Уилка.
+
+```{r}
+# Your code here
+```
+
+Вычислим коэффициент Пирсона, p-value и 95%-й доверительный интервал для связи остаточного сахара и плотности с помощью `cor.test()`.
+
+- Можно ли в данном случае использовать и интерпретировать коэффициент корреляции Пирсона?
+- Относится ли это к p-value и доверительным интервалам?
+
+```{r}
+cor.test(df$residual.sugar, df$density, method = "pearson")
+```
+
+Для пары `volatile acidity` и `density` также осуществите корреляционный тест Пирсона.
+
+```{r}
+# Your code here
+```
+
+### Задача 2.4
+
+Для оценки связи содержания хлоридов и спирта рассчитаем ранговую корреляцию Спирмена.
+
+```{r}
+cor.test(df$chlorides, df$alcohol, method = "spearman", exact = FALSE)
+```
+
+Оценка `quality` — порядковая переменная. Посмотрим, как содержане алкоголя связано с качеством.
+
+```{r}
+ggplot(df, aes(x = factor(quality), y = alcohol)) +
+  geom_jitter(width = 0.2, height = 0, size = 1, alpha = 0.5) +
+  theme_minimal()
+```
+
+Вычислите коэффициент Спирмена и p-value для пары `alcohol` и `quality`.
+
+```{r}
+# Your code here
+```
